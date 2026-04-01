@@ -1,0 +1,7 @@
+{
+  "node_version": "22",
+  "graphs": {
+    "recommendations": "./src/graph/factory.ts:graph"
+  },
+  "env": ".env"
+}
