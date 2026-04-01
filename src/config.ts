@@ -3,8 +3,8 @@ import "dotenv/config";
 export const config = {
   neo4j: {
     uri: process.env.NEO4J_URI ?? "bolt://localhost:7687",
-    user: process.env.NEO4J_USER ?? "neo4j",
-    password: process.env.NEO4J_PASSWORD ?? "password",
+    user: process.env.NEO4J_USER,
+    password: process.env.NEO4J_PASSWORD,
   },
   llm: {
     apiKey: process.env.OPENROUTER_API_KEY ?? "",
