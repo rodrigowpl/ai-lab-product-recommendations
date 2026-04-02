@@ -1,12 +1,10 @@
-import { HumanMessage } from "@langchain/core/messages";
 import type { RecommendationStateType } from "../graph.ts";
 
 export function extractQuestionNode(
   state: RecommendationStateType,
 ): Partial<RecommendationStateType> {
   const lastMessage = state.messages[state.messages.length - 1];
-
-  if (!lastMessage || !(lastMessage instanceof HumanMessage)) {
+  if (!lastMessage) {
     return { error: "No question provided" };
   }
 

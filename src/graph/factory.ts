@@ -1,4 +1,4 @@
-import { END, START, StateGraph } from "@langchain/langgraph";
+import { END, MemorySaver, START, StateGraph } from "@langchain/langgraph";
 import { RecommendationState } from "./graph.ts";
 import type { RecommendationStateType } from "./graph.ts";
 import { Neo4jService } from "../services/neo4jService.ts";
@@ -10,7 +10,10 @@ import { createCypherExecutorNode } from "./nodes/cypherExecutorNode.ts";
 import { createCypherCorrectionNode } from "./nodes/cypherCorrectionNode.ts";
 import { createAnalyticalResponseNode } from "./nodes/analyticalResponseNode.ts";
 
-export function createGraph(neo4jService: Neo4jService, llmService: LlmService) {
+export function createGraph(
+  neo4jService: Neo4jService,
+  llmService: LlmService,
+) {
   const queryPlannerNode = createQueryPlannerNode(llmService);
   const cypherGeneratorNode = createCypherGeneratorNode(llmService);
   const cypherExecutorNode = createCypherExecutorNode(neo4jService);
@@ -25,9 +28,12 @@ export function createGraph(neo4jService: Neo4jService, llmService: LlmService) 
     .addNode("cypherCorrection", cypherCorrectionNode)
     .addNode("analyticalResponse", analyticalResponseNode)
     .addEdge(START, "extractQuestion")
-    .addConditionalEdges("extractQuestion", (state: RecommendationStateType) => {
-      return state.error ? END : "queryPlanner";
-    })
+    .addConditionalEdges(
+      "extractQuestion",
+      (state: RecommendationStateType) => {
+        return state.error ? END : "queryPlanner";
+      },
+    )
     .addEdge("queryPlanner", "cypherGenerator")
     .addEdge("cypherGenerator", "cypherExecutor")
     .addConditionalEdges("cypherExecutor", (state: RecommendationStateType) => {
@@ -35,10 +41,7 @@ export function createGraph(neo4jService: Neo4jService, llmService: LlmService) 
       if (state.needsCorrection && state.correctionAttempts < 3) {
         return "cypherCorrection";
       }
-      if (
-        state.isMultiStep &&
-        state.currentStep < state.subQuestions.length
-      ) {
+      if (state.isMultiStep && state.currentStep < state.subQuestions.length) {
         return "cypherGenerator";
       }
       return "analyticalResponse";
